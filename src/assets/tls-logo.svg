@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#0a2647" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#071733" flood-opacity="0.6" />
+    </filter>
+  </defs>
+  <g filter="url(#s)">
+    <rect width="100" height="100" x="10" y="10" rx="20" fill="url(#g)" />
+    <!-- Rotated text for a stylized logo; hover animates to upright -->
+    <g class="text-group" transform="rotate(-12 60 60)">
+      <text x="50" y="62" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="38" fill="#fff" text-anchor="middle" alignment-baseline="middle">TLS</text>
+      <!-- On mouseover rotate to 0°, on mouseout return to -12° -->
+      <animateTransform attributeName="transform" attributeType="XML" type="rotate" dur="180ms" begin="mouseover" from="-12 60 60" to="0 60 60" fill="freeze" />
+      <animateTransform attributeName="transform" attributeType="XML" type="rotate" dur="220ms" begin="mouseout" from="0 60 60" to="-12 60 60" fill="freeze" />
+    </g>
+  </g>
+</svg>
