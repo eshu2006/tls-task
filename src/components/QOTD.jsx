@@ -98,6 +98,61 @@ export default function QOTD() {
     prevLanguageRef.current = language
   }, [language])
 
+  // Custom accessible dropdown for languages
+  function LanguageDropdown() {
+    const [open, setOpen] = useState(false)
+    const rootRef = useRef(null)
+
+    useEffect(() => {
+      function onDoc(e) { if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false) }
+      function onKey(e) { if (e.key === 'Escape') setOpen(false) }
+      document.addEventListener('mousedown', onDoc)
+      document.addEventListener('keydown', onKey)
+      return () => {
+        document.removeEventListener('mousedown', onDoc)
+        document.removeEventListener('keydown', onKey)
+      }
+    }, [])
+
+    const options = [
+      { value: 'javascript', label: 'JavaScript' },
+      { value: 'python', label: 'Python' },
+      { value: 'java', label: 'Java' },
+      { value: 'cpp', label: 'C++' },
+    ]
+
+    return (
+      <div className="language-dropdown" ref={rootRef}>
+        <button
+          type="button"
+          className="language-btn"
+          onClick={() => setOpen((o) => !o)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          title="Select language"
+        >
+          {options.find((o) => o.value === language)?.label || 'Language'} <span className="caret">▾</span>
+        </button>
+
+        {open && (
+          <ul className="language-menu" role="listbox" tabIndex={-1}>
+            {options.map((opt) => (
+              <li
+                key={opt.value}
+                role="option"
+                aria-selected={language === opt.value}
+                className={`language-item ${language === opt.value ? 'active' : ''}`}
+                onClick={() => { setLanguage(opt.value); setOpen(false); }}
+              >
+                {opt.label}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )
+  }
+
   const [output, setOutput] = useState([])
   const [hintOpen, setHintOpen] = useState(false)
   const [email, setEmail] = useState('')
@@ -543,12 +598,7 @@ export default function QOTD() {
             <div className="editor-header">
               <div style={{display:'flex',alignItems:'center',gap:'.6rem'}}>
                 <div className="editor-title">Coding Area</div>
-                <select className="language-select" value={language} onChange={(e) => setLanguage(e.target.value)} title="Select language">
-                  <option value="javascript">JavaScript</option>
-                  <option value="python">Python</option>
-                  <option value="java">Java</option>
-                  <option value="cpp">C++</option>
-                </select>
+                <LanguageDropdown />
               </div>
 
               <div className="editor-actions">
@@ -559,7 +609,7 @@ export default function QOTD() {
               </div>
             </div>
 
-            {language !== 'javascript' && <div style={{marginTop:'.5rem',color:'#556b85',fontSize:'.9rem'}}>Note: Run/Submit are available for JavaScript only. Other languages are for writing and practice.</div>}
+            {language !== 'javascript' && <div className="language-note">Note: Run/Submit are available for JavaScript only. Other languages are for writing and practice.</div>}
 
             <div className="editor-wrap">
               <CodeMirror
