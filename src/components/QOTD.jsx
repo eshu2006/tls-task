@@ -29,6 +29,48 @@ function solve(nums, target) {
 }
 `
 
+// Additional language templates (editable by the user)
+const DEFAULT_CODE_PY = `# Write a function named 'solve' that returns the answer
+# Example signature: def solve(nums, target):
+#   return [index1, index2]
+
+def solve(nums, target):
+    # your code here
+    return []
+`
+
+const DEFAULT_CODE_JAVA = `// Write a class with a method named 'solve' that returns the answer
+// Example signature: public static int[] solve(int[] nums, int target)
+
+import java.util.*;
+
+public class Solution {
+    public static int[] solve(int[] nums, int target) {
+        // your code here
+        return new int[]{};
+    }
+}
+`
+
+const DEFAULT_CODE_CPP = `// Write a function named 'solve' that returns the answer
+// Example signature: vector<int> solve(vector<int>& nums, int target)
+
+#include <vector>
+using namespace std;
+
+vector<int> solve(vector<int>& nums, int target) {
+    // your code here
+    return {};
+}
+`
+
+const DEFAULTS = {
+  javascript: DEFAULT_CODE,
+  python: DEFAULT_CODE_PY,
+  java: DEFAULT_CODE_JAVA,
+  cpp: DEFAULT_CODE_CPP,
+}
+
 const BLUE = {
   light: '#e8f0ff',
   primary: '#2563eb',
@@ -39,6 +81,23 @@ export default function QOTD() {
   const [code, setCode] = useState(() => {
     return localStorage.getItem('qotd_code') || DEFAULT_CODE
   })
+  const [language, setLanguage] = useState(() => {
+    try { return localStorage.getItem('qotd_language') || 'javascript' } catch (e) { return 'javascript' }
+  })
+  const prevLanguageRef = useRef(language)
+
+  // when language changes, if the user is still using the previous language's default template, swap to the new template
+  useEffect(() => {
+    const prev = prevLanguageRef.current
+    const prevDefault = DEFAULTS[prev] || ''
+    const newDefault = DEFAULTS[language] || ''
+    if (!code || code.trim() === prevDefault.trim()) {
+      setCode(newDefault)
+    }
+    try { localStorage.setItem('qotd_language', language) } catch (e) {}
+    prevLanguageRef.current = language
+  }, [language])
+
   const [output, setOutput] = useState([])
   const [hintOpen, setHintOpen] = useState(false)
   const [email, setEmail] = useState('')
@@ -232,6 +291,10 @@ export default function QOTD() {
   }
 
   function runCode() {
+    if (language !== 'javascript') {
+      appendOutput('Run is available only for JavaScript.')
+      return
+    }
     clearOutput()
     setRunning(true)
     const t0 = performance.now()
@@ -266,6 +329,10 @@ export default function QOTD() {
   }
 
   function submitCode() {
+    if (language !== 'javascript') {
+      appendOutput('Submit is available only for JavaScript.')
+      return
+    }
     clearOutput()
     setRunning(true)
     const start = performance.now()
@@ -430,7 +497,7 @@ export default function QOTD() {
                 <div className="stat-label">Total attempts</div>
               </div>
               <div>
-                <div className="stat-num">{successRate}%</div>
+                <div className={`stat-num ${successRate >= 80 ? 'success' : successRate >= 50 ? 'warning' : 'danger'}`}>{successRate}%</div>
                 <div className="stat-label">Success rate</div>
               </div>
               <div>
@@ -474,20 +541,31 @@ export default function QOTD() {
         <aside className="right">
           <div className="card editor-card">
             <div className="editor-header">
-              <div className="editor-title">Coding Area</div>
+              <div style={{display:'flex',alignItems:'center',gap:'.6rem'}}>
+                <div className="editor-title">Coding Area</div>
+                <select className="language-select" value={language} onChange={(e) => setLanguage(e.target.value)} title="Select language">
+                  <option value="javascript">JavaScript</option>
+                  <option value="python">Python</option>
+                  <option value="java">Java</option>
+                  <option value="cpp">C++</option>
+                </select>
+              </div>
+
               <div className="editor-actions">
-                <button className="secondary" onClick={() => { setCode(DEFAULT_CODE); setHintUsed(false); appendOutput('Code reset') }}>Reset</button>
+                <button className="secondary" onClick={() => { setCode(DEFAULTS[language] || DEFAULT_CODE); setHintUsed(false); appendOutput('Code reset') }}>Reset</button>
                 <button className="secondary" onClick={() => { const r = applyAutoFixAndSetCode(); appendOutput(r.changes ? `Auto-fix applied (${r.changes} changes)` : 'No fixes needed') }}>Fix</button>
-                <button className="primary" onClick={runCode} disabled={running}>Run</button>
-                <button className="primary success" onClick={async () => { const r = applyAutoFixAndSetCode(); if (r.changes) appendOutput(`Auto-fix applied (${r.changes} changes)`); submitCode() }} disabled={running}>Submit</button>
+                <button className="primary" onClick={runCode} disabled={running || language !== 'javascript'} title={language !== 'javascript' ? 'Run is available only for JavaScript' : 'Run code'}>Run</button>
+                <button className="primary success" onClick={async () => { const r = applyAutoFixAndSetCode(); if (r.changes) appendOutput(`Auto-fix applied (${r.changes} changes)`); submitCode() }} disabled={running || language !== 'javascript'} title={language !== 'javascript' ? 'Submit is available only for JavaScript' : 'Submit code'}>Submit</button>
               </div>
             </div>
+
+            {language !== 'javascript' && <div style={{marginTop:'.5rem',color:'#556b85',fontSize:'.9rem'}}>Note: Run/Submit are available for JavaScript only. Other languages are for writing and practice.</div>}
 
             <div className="editor-wrap">
               <CodeMirror
                 value={code}
                 height="420px"
-                extensions={[javascript()]}
+                extensions={language === 'javascript' ? [javascript()] : []}
                 onChange={(value) => setCode(value)}
                 basicSetup={{ defaultKeymap: true }}
                 className="codemirror"
